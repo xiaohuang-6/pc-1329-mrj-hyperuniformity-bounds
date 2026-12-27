@@ -1,0 +1,30 @@
+PC-1329 VERIFICATION PASSED
+  S_low_3d_N1024: 0.001507
+  S_low_3d_N256_jam: 0.00597
+  S_low_3d_fluid_025: 0.11127
+  S_low_3d_fluid_040: 0.030922
+  S_low_3d_fluid_0494: 0.018668
+  arb_80dps_certs_ok: 33
+  audit_checked_by_calculation: 9
+  audit_manual_reading_only: 6
+  b1d_cauchy_alpha: 0.8253
+  b1d_gauss_alpha: 2.0221
+  chi_low_2d_bi_N2048: 0.002613
+  cpp_live_byte_identical: True
+  lp_configs_tested: 4
+  lp_farkas_ok: 4
+  lp_full_rank: 4
+  lp_max_work: 0.0
+  manifest_files_ok: 18
+  max_decomp_err: 7.1e-15
+  max_var_tri_violation: 0.0
+  min_psd_det: 0.0
+  n_groups: 13
+  phi_2d_bi_N1024: 0.84309
+  phi_2d_bi_N2048: 0.84565
+  phi_3d_N1024: 0.64048
+  phi_R_3d_N1024: 0.0166
+  problem: PC-001329
+  scope: partial result
+  sympy_identities_ok: 14
+SUMMARY_JSON={"S_low_3d_N1024": 0.001507, "S_low_3d_N256_jam": 0.00597, "S_low_3d_fluid_025": 0.11127, "S_low_3d_fluid_040": 0.030922, "S_low_3d_fluid_0494": 0.018668, "arb_80dps_certs_ok": 33, "audit_checked_by_calculation": 9, "audit_manual_reading_only": 6, "b1d_cauchy_alpha": 0.8253, "b1d_gauss_alpha": 2.0221, "chi_low_2d_bi_N2048": 0.002613, "cpp_live_byte_identical": true, "lp_configs_tested": 4, "lp_farkas_ok": 4, "lp_full_rank": 4, "lp_max_work": 0.0, "manifest_files_ok": 18, "max_decomp_err": 7.1e-15, "max_var_tri_violation": 0.0, "min_psd_det": 0.0, "n_groups": 13, "phi_2d_bi_N1024": 0.84309, "phi_2d_bi_N2048": 0.84565, "phi_3d_N1024": 0.64048, "phi_R_3d_N1024": 0.0166, "problem": "PC-001329", "scope": "partial result", "sympy_identities_ok": 14}

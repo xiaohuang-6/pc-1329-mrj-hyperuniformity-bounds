@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software or analytical package, please cite it as below."
+title: "PC-1329: Certified hyperuniformity inequalities, rattler-backbone obstruction bounds, and deformable-cell jammed-packing analysis of MRJ spheres"
+type: software
+authors:
+  - family-names: Huang
+    given-names: Xiao
+    orcid: "https://orcid.org/0000-0002-8680-7029"
+    affiliation: "Duke University"
+license: Apache-2.0
+version: "1.0.0"
+date-released: "2026-12-27"
+repository-code: "https://github.com/xiaohuang-6/pc-1329-mrj-hyperuniformity-bounds"
+keywords:
+  - hyperuniformity
+  - maximally random jammed
+  - hard spheres
+  - strict jamming
+  - rattlers
+  - Ornstein-Zernike
+  - diffusion spreadability
+  - statistical physics

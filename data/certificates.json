@@ -1,0 +1,466 @@
+{
+  "arb_certs": {
+    "C1_alpha1_d2": {
+      "dps": 80,
+      "label": "C1(alpha=1, d=2)",
+      "mid": "0.159154943091895335768883763373",
+      "rad": 1.7485429464084913e-81,
+      "str": "[0.15915494309189533576888376337251436203445964574045644874766734405889679763422653 +/- 6.43e-81]"
+    },
+    "C1_alpha1_d3": {
+      "dps": 80,
+      "label": "C1(alpha=1, d=3)",
+      "mid": "0.10132118364233777144387946321",
+      "rad": 8.138518765796102e-82,
+      "str": "[0.10132118364233777144387946320972763890435877467224654884560903189417312096223544 +/- 1.96e-81]"
+    },
+    "C1_alpha1_d4": {
+      "dps": 80,
+      "label": "C1(alpha=1, d=4)",
+      "mid": "0.0759908877317533285829095974073",
+      "rad": 9.132069720964737e-82,
+      "str": "[0.07599088773175332858290959740729572917826908100418491163420677392062984072167658 +/- 1.54e-81]"
+    },
+    "C1_alpha1_d5": {
+      "dps": 80,
+      "label": "C1(alpha=1, d=5)",
+      "mid": "0.0645030688663989783688441053771",
+      "rad": 6.422408956930368e-82,
+      "str": "[0.064503068866398978368844105377127377186126672294956153469163444431168123588990979 +/- 6.72e-82]"
+    },
+    "C1_alpha3_d4": {
+      "dps": 80,
+      "label": "C1(alpha=3, d=4) [sin(3pi/2)=-1 => positive tail 1/r^7]",
+      "mid": "-1.13986331597629992874364396111",
+      "rad": 1.4286679941886949e-80,
+      "str": "[-1.1398633159762999287436439611094359376740362150627736745131016088094476108251487 +/- 2.33e-80]"
+    },
+    "C1_alpha3_d5": {
+      "dps": 80,
+      "label": "C1(alpha=3, d=5) [sin(3pi/2)=-1 => positive tail 1/r^8, NOT 1/r^6]",
+      "mid": "-1.16105523959518161063919389679",
+      "rad": 1.2927559604217766e-80,
+      "str": "[-1.1610552395951816106391938967882927893502801013092107624449419997610262246018376 +/- 3.66e-80]"
+    },
+    "C1_neg1_d3": {
+      "dps": 80,
+      "label": "C1(alpha=-1, d=3) for c(r) tail r^-(2)",
+      "mid": "-0.0506605918211688857219397316049",
+      "rad": 4.0315939411035163e-82,
+      "str": "[-0.050660591821168885721939731604863819452179387336123274422804515947086560481117721 +/- 8.34e-82]"
+    },
+    "C1_neg1_d4": {
+      "dps": 80,
+      "label": "C1(alpha=-1, d=4) for c(r) tail r^-(3)",
+      "mid": "-0.0253302959105844428609698658024",
+      "rad": 2.5882632566398336e-82,
+      "str": "[-0.025330295910584442860969865802431909726089693668061637211402257973543280240558860 +/- 4.45e-82]"
+    },
+    "C1_neg1_d5": {
+      "dps": 80,
+      "label": "C1(alpha=-1, d=5) for c(r) tail r^-(4)",
+      "mid": "-0.0161257672165997445922110263443",
+      "rad": 1.593612956626034e-82,
+      "str": "[-0.016125767216599744592211026344281844296531668073739038367290861107792030897247745 +/- 4.17e-82]"
+    },
+    "C_III_d2_a05": {
+      "dps": 80,
+      "label": "Class-III sigma_N^2/(rho A R^(d-1/2)) for d=2, alpha=1/2",
+      "mid": "5.17187763130980571573746902225",
+      "rad": 9.42985165464051e-80,
+      "str": "[5.171877631309805715737469022253104476061858607542594163807209683903070509273586 +/- 3.16e-79]"
+    },
+    "C_III_d2_a05_quad_check": {
+      "quad_head_plus_avg_tail": "0.823055720193",
+      "rel_diff": 9.010715957785196e-05,
+      "ws_exact": "0.82312989008935857551"
+    },
+    "C_III_d3_a05": {
+      "dps": 80,
+      "label": "Class-III sigma_N^2/(rho A R^(d-1/2)) for d=3, alpha=1/2",
+      "mid": "8.50777848434647693103120392004",
+      "rad": 2.138118462805602e-79,
+      "str": "[8.507778484346476931031203920037496877428237389387458215426277391293974166036954 +/- 6.78e-79]"
+    },
+    "C_III_d3_a05_quad_check": {
+      "quad_head_plus_avg_tail": "0.676387259127",
+      "rel_diff": 0.0009456648803405762,
+      "ws_exact": "0.67702750025730754434"
+    },
+    "C_II_d1": {
+      "dps": 80,
+      "label": "Class-II sigma_N^2/(rho A R^(d-1) ln R) in d=1",
+      "mid": "0.63661977236758134307553505349",
+      "rad": 3.6357581928066495e-81,
+      "str": "[0.63661977236758134307553505349005744813783858296182579499066937623558719053690614 +/- 3.86e-81]"
+    },
+    "C_II_d2": {
+      "dps": 80,
+      "label": "Class-II sigma_N^2/(rho A R^(d-1) ln R) in d=2",
+      "mid": "2.0",
+      "rad": 2.684589656506902e-81,
+      "str": "[2.0000000000000000000000000000000000000000000000000000000000000000000000000000000 +/- 2.69e-81]"
+    },
+    "C_II_d3": {
+      "dps": 80,
+      "label": "Class-II sigma_N^2/(rho A R^(d-1) ln R) in d=3",
+      "mid": "4.0",
+      "rad": 3.2049899885165187e-80,
+      "str": "[4.0000000000000000000000000000000000000000000000000000000000000000000000000000000 +/- 4.05e-80]"
+    },
+    "C_II_d4": {
+      "dps": 80,
+      "label": "Class-II sigma_N^2/(rho A R^(d-1) ln R) in d=4",
+      "mid": "6.28318530717958647692528676656",
+      "rad": 3.1822947640152855e-80,
+      "str": "[6.2831853071795864769252867665590057683943387987502116419498891846156328125724180 +/- 5.36e-80]"
+    },
+    "C_II_d5": {
+      "dps": 80,
+      "label": "Class-II sigma_N^2/(rho A R^(d-1) ln R) in d=5",
+      "mid": "8.37758040957278196923371568875",
+      "rad": 8.481084843227725e-80,
+      "str": "[8.3775804095727819692337156887453410245257850650002821892665189128208437500965573 +/- 8.62e-80]"
+    },
+    "Lambda_step_d1": {
+      "dps": 80,
+      "label": "Class-I Lambda (coeff of (R/D)^(d-1)) for step-g2 at phi=2^-d, d=1",
+      "mid": "0.25",
+      "rad": 6.972707730748358e-82,
+      "str": "[0.25000000000000000000000000000000000000000000000000000000000000000000000000000000 +/- 6.98e-82]"
+    },
+    "Lambda_step_d2": {
+      "dps": 80,
+      "label": "Class-I Lambda (coeff of (R/D)^(d-1)) for step-g2 at phi=2^-d, d=2",
+      "mid": "0.424413181578387562050356702327",
+      "rad": 2.983334338029441e-81,
+      "str": "[0.42441318157838756205035670232670496542522572197455052999377958415705812702460409 +/- 7.23e-81]"
+    },
+    "Lambda_step_d3": {
+      "dps": 80,
+      "label": "Class-I Lambda (coeff of (R/D)^(d-1)) for step-g2 at phi=2^-d, d=3",
+      "mid": "0.5625",
+      "rad": 2.582569924693449e-81,
+      "str": "[0.56250000000000000000000000000000000000000000000000000000000000000000000000000000 +/- 2.59e-81]"
+    },
+    "Lambda_step_d4": {
+      "dps": 80,
+      "label": "Class-I Lambda (coeff of (R/D)^(d-1)) for step-g2 at phi=2^-d, d=4",
+      "mid": "0.679061090525420099280570723723",
+      "rad": 5.27615236886479e-81,
+      "str": "[0.67906109052542009928057072372272794468036115515928084799004733465129300323936655 +/- 5.43e-81]"
+    },
+    "Lambda_step_d5": {
+      "dps": 80,
+      "label": "Class-I Lambda (coeff of (R/D)^(d-1)) for step-g2 at phi=2^-d, d=5",
+      "mid": "0.78125",
+      "rad": 3.119444825630605e-81,
+      "str": "[0.78125000000000000000000000000000000000000000000000000000000000000000000000000000 +/- 3.12e-81]"
+    },
+    "S_CS_3D_phi_F_0494": {
+      "dps": 80,
+      "label": "3D CS S(0) at phi=0.494",
+      "mid": "0.018573384209985180644145845655",
+      "rad": 3.872735656930108e-82,
+      "str": "[0.018573384209985180644145845655022935677581600542686663724603030921932769072124151 +/- 5.73e-82]"
+    },
+    "S_CS_3D_phi_MRJ_0639": {
+      "dps": 80,
+      "label": "3D CS S(0) at phi=0.639",
+      "mid": "0.00393836220826242727504960406164",
+      "rad": 9.180743328673135e-83,
+      "str": "[0.003938362208262427275049604061644447766920214534396859696081019534133938035441398 +/- 3.57e-82]"
+    },
+    "S_CS_3D_phi_fcc": {
+      "dps": 80,
+      "label": "3D CS S(0) at phi_fcc=pi/(3*sqrt(2))",
+      "mid": "0.000938804024277156549129185745507",
+      "rad": 8.076069638005582e-83,
+      "str": "[0.000938804024277156549129185745507324771594103241616800769438397366636504656971966 +/- 1.03e-82]"
+    },
+    "S_PY_3D_phi_F_0494": {
+      "dps": 80,
+      "label": "3D PY S(0) at phi=0.494",
+      "mid": "0.016587055860312782125347659397",
+      "rad": 3.234764518914916e-82,
+      "str": "[0.016587055860312782125347659397026019294843507726439117603002319753531247849268650 +/- 4.31e-82]"
+    },
+    "S_PY_3D_phi_MRJ_0639": {
+      "dps": 80,
+      "label": "3D PY S(0) at phi=0.639",
+      "mid": "0.00327281433064754212719905096734",
+      "rad": 6.829167764642237e-83,
+      "str": "[0.0032728143306475421271990509673396175657373926730547027297022093992157684952297851 +/- 8.68e-83]"
+    },
+    "S_PY_3D_phi_fcc": {
+      "dps": 80,
+      "label": "3D PY S(0) at phi_fcc=pi/(3*sqrt(2))",
+      "mid": "0.00073695366792852257337505133826",
+      "rad": 5.6856385623786514e-83,
+      "str": "[0.000736953667928522573375051338259711296878658759388655865529185986194158332692721 +/- 3.00e-82]"
+    },
+    "spread_pref_d3_a0p973": {
+      "dps": 80,
+      "label": "Excess spreadability prefactor (phi/(B*l^alpha)) in d=3, alpha=0.973",
+      "mid": "0.0251876172215980063072355345994",
+      "rad": 3.757214574959114e-82,
+      "str": "[0.025187617221598006307235534599376058888898815626557144681089534157047816949349141 +/- 5.41e-82]"
+    },
+    "spread_pref_d3_a1": {
+      "dps": 80,
+      "label": "Excess spreadability prefactor (phi/(B*l^alpha)) in d=3, alpha=1",
+      "mid": "0.0253302959105844428609698658024",
+      "rad": 2.884724608827969e-82,
+      "str": "[0.025330295910584442860969865802431909726089693668061637211402257973543280240558860 +/- 5.74e-82]"
+    },
+    "spread_pref_d4_a1p946": {
+      "dps": 80,
+      "label": "Excess spreadability prefactor (phi/(B*l^alpha)) in d=4, alpha=1.946",
+      "mid": "0.0123552768885749615693402760968",
+      "rad": 1.629552682703792e-82,
+      "str": "[0.012355276888574961569340276096797454302841939123784574584734770819787391730584600 +/- 5.85e-82]"
+    },
+    "spread_pref_d4_a2": {
+      "dps": 80,
+      "label": "Excess spreadability prefactor (phi/(B*l^alpha)) in d=4, alpha=2",
+      "mid": "0.0126651479552922214304849329012",
+      "rad": 1.1426854960060792e-82,
+      "str": "[0.012665147955292221430484932901215954863044846834030818605701128986771640120279430 +/- 2.57e-82]"
+    },
+    "spread_pref_d5_a2p926": {
+      "dps": 80,
+      "label": "Excess spreadability prefactor (phi/(B*l^alpha)) in d=5, alpha=2.926",
+      "mid": "0.0076982256145028791288994995728",
+      "rad": 1.9537828178968238e-82,
+      "str": "[0.007698225614502879128899499572803788985701172867149972974637913052869011530352510 +/- 2.21e-82]"
+    },
+    "spread_pref_d5_a3": {
+      "dps": 80,
+      "label": "Excess spreadability prefactor (phi/(B*l^alpha)) in d=5, alpha=3",
+      "mid": "0.00806288360829987229610551317214",
+      "rad": 1.381292995160129e-82,
+      "str": "[0.008062883608299872296105513172140922148265834036869519183645430553896015448623872 +/- 5.10e-82]"
+    }
+  },
+  "class1_step_fourier_checks": {
+    "d=1": {
+      "lambda_fourier_est": "0.249998578774",
+      "lambda_real": "0.25",
+      "rel_diff": 5.684903482174413e-06
+    },
+    "d=2": {
+      "lambda_fourier_est": "0.424412658251",
+      "lambda_real": "0.42441318157838756205",
+      "rel_diff": 1.2330605454483765e-06
+    },
+    "d=3": {
+      "lambda_fourier_est": "0.56249994334",
+      "lambda_real": "0.5625",
+      "rel_diff": 1.0072946685214937e-07
+    },
+    "d=4": {
+      "lambda_fourier_est": "0.679061130559",
+      "lambda_real": "0.67906109052542009928",
+      "rel_diff": 5.8954503824780986e-08
+    },
+    "d=5": {
+      "lambda_fourier_est": "0.781250029428",
+      "lambda_real": "0.78125",
+      "rel_diff": 3.7667451607142824e-08
+    }
+  },
+  "dps": 80,
+  "primary_source_audit": {
+    "checked_by_calculation": [
+      {
+        "computed_value": 1.0,
+        "id": "TS2018_Eq90_BN_moment",
+        "note": "Exact match once superscript d^2 is read visually (gs txtwrite drops superscript)",
+        "quantity": "d^2 coefficient ratio vs exact radial integral from Eqs. (83)/(87)",
+        "source": "arXiv:1801.06924v1 (p. 25, PDF Eq. (90), visually checked via PNG)"
+      },
+      {
+        "computed_value": 0.0,
+        "id": "TS2018_Eq99_C1_alpha_d",
+        "note": "Agrees to full 80-dps precision; sin(3pi/2)=-1 flips sign to positive tail for alpha=3",
+        "quantity": "max relative error of C1(alpha,d) vs exact d-D Riesz FT across d=2..5, alpha=0.5,1,1.5,3",
+        "source": "arXiv:1801.06924v1 (p. 26, PDF Eqs. (98)-(99))"
+      },
+      {
+        "computed_value": 0.0,
+        "id": "TS2018_Eq170_step_g2",
+        "note": "Exact analytic Class-I (alpha=2), never alpha=1",
+        "quantity": "max residual of S(k)/(kD)^2 - 1/(2(d+2)) at phi=2^-d for d=1..5",
+        "source": "arXiv:1801.06924v1 (p. 44, PDF Eqs. (169)-(171))"
+      },
+      {
+        "computed_value": 0.0,
+        "id": "TS2018_Eq277_vacancy_dilution",
+        "note": "Exact; contrasts with non-independent rattler-backbone partition",
+        "quantity": "SymPy algebraic residual of S(k) = p + (1-p) S_0(k)",
+        "source": "arXiv:1801.06924v1 (p. 97, PDF Eq. (277))"
+      },
+      {
+        "computed_value": 0.0,
+        "id": "MJT2023_Eq11_isostatic",
+        "note": "Exact Farkas strict-jamming minimal contact count",
+        "quantity": "SymPy residual of 2*Z(N)/N - (2d - 2d/N + d(d+1)/N)",
+        "source": "arXiv:2311.06970v2 (p. 4, PDF Eq. (11))"
+      },
+      {
+        "computed_value": -2.0,
+        "id": "MJT2023_Eq15_18_spreadability_and_Intro_sign_catch",
+        "note": "CATCH: Intro p. 2 omits minus sign / reciprocal (prints t^{(d+alpha)/2} instead of 1/t^{(d+alpha)/2})",
+        "quantity": "Exact Laplace-Gaussian decay exponent (d+alpha)/2 vs Intro printed +(d+alpha)/2",
+        "source": "arXiv:2311.06970v2 (p. 2 Intro prose vs p. 5 PDF Eqs. (15)-(18))"
+      },
+      {
+        "computed_value": 2,
+        "id": "MJT2023_d5_h_decay_exponent_catch",
+        "note": "CATCH: p. 9 prints |h(r)| ~ 1/r^6; exact FT (1801.06924v1 Eqs. (98)-(99)) gives |h(r)| ~ +|C1(3,5)|/(rho r^8)",
+        "quantity": "Exact d+alpha - printed exponent for d=5, alpha=3",
+        "source": "arXiv:2311.06970v2 (p. 9 Sec. V.B, right column, visually checked via PNG)"
+      },
+      {
+        "computed_value": 10.0,
+        "id": "MJT2023_TableI_vs_Discussion_10x_err_catch",
+        "note": "CATCH: Discussion prints +/-0.20, +/-0.13, +/-0.12 (10x Table I: +/-0.020, +/-0.013, +/-0.012); Intro prints +/-0.12 for d=5",
+        "quantity": "ratio err_Discussion / err_TableI for d=3,4,5",
+        "source": "arXiv:2311.06970v2 (p. 2 Intro, p. 10 Table I vs p. 10 Sec. VI Discussion, visually checked)"
+      },
+      {
+        "computed_value": 0,
+        "id": "KART2026_hcp_swap_contact_deficit",
+        "note": "Exact hcp swap removes 27 contacts and 6 DOFs, requiring 21 redundant contacts",
+        "quantity": "residual of (3*12-3-6) - 3*(3-1) - 21",
+        "source": "arXiv:2612.32237v1 (p. 2 Intro, Dec 19 2026)"
+      }
+    ],
+    "manual_reading_only": [
+      {
+        "id": "MJT2023_SecIII_phi_decreases_typo",
+        "note": "Prints 'when the packing fraction phi decreases less than 10^-15'; TJ adaptive-shrinking-cell LP increases phi (decreases cell volume).",
+        "source": "arXiv:2311.06970v2 (p. 5 right col, visually checked via PNG)"
+      },
+      {
+        "id": "MJT2023_Fig5b_caption_vs_legend",
+        "note": "Caption prints alpha = 0.97, 1.95, 2.8 while inset legend inside Fig. 5(b) itself reads alpha = 2.92 (Table I: 2.926 +/- 0.012).",
+        "source": "arXiv:2311.06970v2 (p. 10 Fig. 5(b), visually checked via PNG)"
+      },
+      {
+        "id": "TS2018_Sec1114_rattler_removal_DST2005",
+        "note": "Qualitative report that removing rattlers raises S(0) well above full packing, explained quantitatively by Theorem 3b.",
+        "source": "arXiv:1801.06924v1 (p. 76 Sec. 11.1.4) & arXiv:cond-mat/0506406v1"
+      },
+      {
+        "id": "AZHT2016_critical_slowing_down",
+        "note": "Qualitative finding that standard protocols fail rigorous LP jamming tests near N~10^3 bidisperse 2D disks despite high pressure.",
+        "source": "arXiv:1606.05227v1 (Phys. Rev. E 94, 012902 (2016))"
+      },
+      {
+        "id": "ZJT2011_polydisperse_chiV",
+        "note": "Requirement to measure spectral density chi_V(k) rather than centroid S(k) for size-disperse packings (applied in our 2D bidisperse study).",
+        "source": "arXiv:1008.2548v2 (Phys. Rev. Lett. 106, 178001 (2011))"
+      },
+      {
+        "id": "KART2026_overconstrained_crystal_refutation",
+        "note": "Refutes 2003 Torquato-Stillinger conjecture for overconstrained crystals with random swap defects; disordered isostatic MRJ case remains open.",
+        "source": "arXiv:2612.32237v1 (Dec 19 2026, Sec. I & VI)"
+      }
+    ]
+  },
+  "schema": "pc1329-certs/1",
+  "spreadability_integral_checks": {
+    "spread_pref_d3_a0p973": {
+      "decay_exponent": 1.9865,
+      "rel_err": 9.505111535780855e-31
+    },
+    "spread_pref_d3_a1": {
+      "decay_exponent": 2.0,
+      "rel_err": 1.2597454922095863e-30
+    },
+    "spread_pref_d4_a1p946": {
+      "decay_exponent": 2.973,
+      "rel_err": 2.0604128754207896e-31
+    },
+    "spread_pref_d4_a2": {
+      "decay_exponent": 3.0,
+      "rel_err": 1.2597454922095863e-30
+    },
+    "spread_pref_d5_a2p926": {
+      "decay_exponent": 3.963,
+      "rel_err": 4.921894850723396e-31
+    },
+    "spread_pref_d5_a3": {
+      "decay_exponent": 4.0,
+      "rel_err": 1.1436953708283526e-31
+    }
+  },
+  "spreadability_parseval_3d_rel_err": 1.4839874808440692e-05,
+  "sympy_checks": {
+    "bernoulli_partition_S_tot_zero": "0",
+    "cs_3d_S0_identity": "0",
+    "eq11_mean_coord": "0",
+    "hcp_swap_contact_deficit": "0",
+    "log_slope_bias_residual": "0",
+    "oz_direct_corr_inversion": "0",
+    "oz_structure_factor": "0",
+    "py_3d_S0_identity": "0",
+    "rattler_lower_factor": "0",
+    "rattler_upper_factor": "0",
+    "spreadability_3d_parseval_int": "0",
+    "step_g2_k2_coeffs_residual": {
+      "d=1": "0",
+      "d=2": "0",
+      "d=3": "0",
+      "d=4": "0",
+      "d=5": "0"
+    },
+    "tonks_1d_S0_identity": "0",
+    "vacancy_eq277_check": "0"
+  },
+  "table_i_2311_analysis": [
+    {
+      "N": 5000,
+      "alpha_tableI": 0.973,
+      "d": 3,
+      "deficit_from_ideal": 0.027,
+      "err_discussion": 0.2,
+      "err_ratio_disc_over_tableI": 10.0,
+      "err_tableI": 0.02,
+      "exact_h_decay_exp": 4,
+      "ideal_alpha": 1,
+      "implied_S0_over_Bkalpha": 0.027749,
+      "phi_R": 0.016,
+      "printed_h_decay_exp": 4
+    },
+    {
+      "N": 10000,
+      "alpha_tableI": 1.946,
+      "d": 4,
+      "deficit_from_ideal": 0.054,
+      "err_discussion": 0.13,
+      "err_ratio_disc_over_tableI": 10.0,
+      "err_tableI": 0.013,
+      "exact_h_decay_exp": 6,
+      "ideal_alpha": 2,
+      "implied_S0_over_Bkalpha": 0.027749,
+      "phi_R": 0.0096,
+      "printed_h_decay_exp": null
+    },
+    {
+      "N": 20000,
+      "alpha_tableI": 2.926,
+      "d": 5,
+      "deficit_from_ideal": 0.074,
+      "err_discussion": 0.12,
+      "err_ratio_disc_over_tableI": 10.0,
+      "err_tableI": 0.012,
+      "exact_h_decay_exp": 8,
+      "ideal_alpha": 3,
+      "implied_S0_over_Bkalpha": 0.02529,
+      "phi_R": 0.0057,
+      "printed_h_decay_exp": 6
+    }
+  ]
+}
