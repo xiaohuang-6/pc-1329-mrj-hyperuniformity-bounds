@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this software or analytical package, please cite it as below."
-title: "PC-1329: Certified hyperuniformity inequalities, rattler-backbone obstruction bounds, and deformable-cell jammed-packing analysis of MRJ spheres"
+title: "PC-1329: Ornstein–Zernike identities, rattler-backbone decomposition, Krawczyk-certified isostatic packings, and deformable-cell analysis of MRJ spheres"
 type: software
 authors:
   - family-names: Huang

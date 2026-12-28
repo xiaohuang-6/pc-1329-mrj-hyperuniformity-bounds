@@ -135,7 +135,7 @@ def main() -> None:
             / (flint.arb.pi() ** (flint.arb(1) + flint.arb(d) / flint.arb(2)))
         )
 
-    # 2a. 3D PY and CS S(0) at phi_F = 0.494, phi_MRJ = 0.639, and exact phi_fcc
+    # 2a. 3D PY and CS approx. equilibrium-fluid EOS reference values (NOT bounds on jammed S(0))
     for label, pnum, pden, phi_str in [
         ("phi_F_0494", 494, 1000, "0.494"),
         ("phi_MRJ_0639", 639, 1000, "0.639"),
@@ -143,11 +143,11 @@ def main() -> None:
         pf = flint.arb(pnum) / flint.arb(pden)
         spy = (flint.arb(1) - pf) ** 4 / (flint.arb(1) + 2 * pf) ** 2
         scs = (flint.arb(1) - pf) ** 4 / (1 + 4 * pf + 4 * pf**2 - 4 * pf**3 + pf**4)
-        arb_certs[f"S_PY_3D_{label}"] = arb_dict(spy, f"3D PY S(0) at phi={phi_str}")
-        arb_certs[f"S_CS_3D_{label}"] = arb_dict(scs, f"3D CS S(0) at phi={phi_str}")
+        arb_certs[f"S_PY_3D_{label}"] = arb_dict(spy, f"3D PY approx. equilibrium-fluid closure S(0) at phi={phi_str} (NOT a bound on jammed S(0))")
+        arb_certs[f"S_CS_3D_{label}"] = arb_dict(scs, f"3D CS approx. equilibrium-fluid EOS S(0) at phi={phi_str} (NOT a bound on jammed S(0))")
     pf_fcc = flint.arb.pi() / (flint.arb(3) * flint.arb(2).sqrt())
-    arb_certs["S_PY_3D_phi_fcc"] = arb_dict((1 - pf_fcc) ** 4 / (1 + 2 * pf_fcc) ** 2, "3D PY S(0) at phi_fcc=pi/(3*sqrt(2))")
-    arb_certs["S_CS_3D_phi_fcc"] = arb_dict((1 - pf_fcc) ** 4 / (1 + 4 * pf_fcc + 4 * pf_fcc**2 - 4 * pf_fcc**3 + pf_fcc**4), "3D CS S(0) at phi_fcc=pi/(3*sqrt(2))")
+    arb_certs["S_PY_3D_phi_fcc"] = arb_dict((1 - pf_fcc) ** 4 / (1 + 2 * pf_fcc) ** 2, "3D PY approx. equilibrium-fluid closure S(0) at phi_fcc=pi/(3*sqrt(2)) (NOT a bound on jammed S(0))")
+    arb_certs["S_CS_3D_phi_fcc"] = arb_dict((1 - pf_fcc) ** 4 / (1 + 4 * pf_fcc + 4 * pf_fcc**2 - 4 * pf_fcc**3 + pf_fcc**4), "3D CS approx. equilibrium-fluid EOS S(0) at phi_fcc=pi/(3*sqrt(2)) (NOT a bound on jammed S(0))")
 
     # 2b. Exact C1(alpha, d) coefficients from 1801.06924v1 PDF Eq. (99) (and negative alpha dual for c(r)!)
     for d in (2, 3, 4, 5):

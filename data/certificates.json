@@ -159,42 +159,42 @@
     },
     "S_CS_3D_phi_F_0494": {
       "dps": 80,
-      "label": "3D CS S(0) at phi=0.494",
+      "label": "3D CS approx. equilibrium-fluid EOS S(0) at phi=0.494 (NOT a bound on jammed S(0))",
       "mid": "0.018573384209985180644145845655",
       "rad": 3.872735656930108e-82,
       "str": "[0.018573384209985180644145845655022935677581600542686663724603030921932769072124151 +/- 5.73e-82]"
     },
     "S_CS_3D_phi_MRJ_0639": {
       "dps": 80,
-      "label": "3D CS S(0) at phi=0.639",
+      "label": "3D CS approx. equilibrium-fluid EOS S(0) at phi=0.639 (NOT a bound on jammed S(0))",
       "mid": "0.00393836220826242727504960406164",
       "rad": 9.180743328673135e-83,
       "str": "[0.003938362208262427275049604061644447766920214534396859696081019534133938035441398 +/- 3.57e-82]"
     },
     "S_CS_3D_phi_fcc": {
       "dps": 80,
-      "label": "3D CS S(0) at phi_fcc=pi/(3*sqrt(2))",
+      "label": "3D CS approx. equilibrium-fluid EOS S(0) at phi_fcc=pi/(3*sqrt(2)) (NOT a bound on jammed S(0))",
       "mid": "0.000938804024277156549129185745507",
       "rad": 8.076069638005582e-83,
       "str": "[0.000938804024277156549129185745507324771594103241616800769438397366636504656971966 +/- 1.03e-82]"
     },
     "S_PY_3D_phi_F_0494": {
       "dps": 80,
-      "label": "3D PY S(0) at phi=0.494",
+      "label": "3D PY approx. equilibrium-fluid closure S(0) at phi=0.494 (NOT a bound on jammed S(0))",
       "mid": "0.016587055860312782125347659397",
       "rad": 3.234764518914916e-82,
       "str": "[0.016587055860312782125347659397026019294843507726439117603002319753531247849268650 +/- 4.31e-82]"
     },
     "S_PY_3D_phi_MRJ_0639": {
       "dps": 80,
-      "label": "3D PY S(0) at phi=0.639",
+      "label": "3D PY approx. equilibrium-fluid closure S(0) at phi=0.639 (NOT a bound on jammed S(0))",
       "mid": "0.00327281433064754212719905096734",
       "rad": 6.829167764642237e-83,
       "str": "[0.0032728143306475421271990509673396175657373926730547027297022093992157684952297851 +/- 8.68e-83]"
     },
     "S_PY_3D_phi_fcc": {
       "dps": 80,
-      "label": "3D PY S(0) at phi_fcc=pi/(3*sqrt(2))",
+      "label": "3D PY approx. equilibrium-fluid closure S(0) at phi_fcc=pi/(3*sqrt(2)) (NOT a bound on jammed S(0))",
       "mid": "0.00073695366792852257337505133826",
       "rad": 5.6856385623786514e-83,
       "str": "[0.000736953667928522573375051338259711296878658759388655865529185986194158332692721 +/- 3.00e-82]"
