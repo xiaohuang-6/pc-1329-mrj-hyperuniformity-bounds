@@ -1,14 +1,20 @@
 #!/usr/bin/env python3
 # Apache-2.0 License
-"""Rigorous LP strict-jamming, rigidity-matrix rank, and Farkas self-stress tester.
+"""Numerical LP strict-jamming, rigidity-matrix rank, and Farkas self-stress tester
+for linearized idealized exact-contact networks derived from periodic packings.
 
 Implements the linearized Donev et al. (2004) / Atkinson et al. (2016) /
-Klatt et al. (2026) strict-jamming test on periodic jammed sphere/disk backbones
-using scipy.optimize.linprog (HiGHS).
+Klatt et al. (2026) strict-jamming test on periodic sphere/disk backbone contact
+networks using scipy.optimize.linprog (HiGHS). Note: raw finite-pressure FIRE
+exports carry small overlaps/gaps, so tests here certify the idealized exact-contact
+linearized network; see scripts/certify_exact_packing.py for Krawczyk interval-Newton
+certificates of nearby exact nonoverlapping zero-gap realizations.
 """
 from __future__ import annotations
 
+import itertools
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -17,6 +23,51 @@ if not __debug__:
 
 import numpy as np
 from scipy.optimize import linprog
+
+
+def shortest_lattice_vec(M: np.ndarray, bound: int = 3) -> tuple[float, list[int]]:
+    """Return (min_norm, n_vec) for nonzero integer combinations of columns of M."""
+    d = M.shape[0]
+    best = float("inf")
+    best_n: list[int] = [0] * d
+    for n in itertools.product(*([range(-bound, bound + 1)] * d)):
+        if all(x == 0 for x in n):
+            continue
+        nm = float(np.linalg.norm(M @ np.array(n, dtype=np.float64)))
+        if nm < best:
+            best = nm
+            best_n = [int(x) for x in n]
+    return best, best_n
+
+
+def cell_geometry(H: np.ndarray) -> dict:
+    """Compute exact deformed-cell reciprocal and window bounds (Theorem 6)."""
+    d = H.shape[0]
+    Hi = np.linalg.inv(H)
+    B = 2.0 * math.pi * Hi.T
+    V = float(abs(np.linalg.det(H)))
+    h_rows = 1.0 / np.linalg.norm(Hi, axis=1)
+    h_min = float(np.min(h_rows))
+    h_max = float(np.max(h_rows))
+    lam1_L, lam1_n = shortest_lattice_vec(H, bound=3)
+    kmin_H, kmin_n = shortest_lattice_vec(B, bound=3)
+    k_cubic = float(2.0 * math.pi / (V ** (1.0 / d)))
+    k_hmin = float(2.0 * math.pi / h_min)
+    return {
+        "V": V,
+        "h_min": h_min,
+        "h_max": h_max,
+        "lambda_1_L": lam1_L,
+        "lambda_1_nvec": lam1_n,
+        "k_min_H": kmin_H,
+        "k_min_nvec": kmin_n,
+        "k_cubic_eff": k_cubic,
+        "k_hmin": k_hmin,
+        "R_alpha2_bound_F": 0.25 * h_min,
+        "R_alpha2_disjoint": 0.25 * lam1_L,
+        "R_max_mrj_jam": 0.36 * h_min,
+        "R_win_inside_F": 0.50 * h_min,
+    }
 
 
 def build_rigidity_system(cfg: dict, x_tol: float | None = None) -> tuple[np.ndarray, np.ndarray, list[tuple[int, int]], list[int], int]:
@@ -145,7 +196,10 @@ def test_strict_jamming_lp(cfg: dict, n_probes: int = 8, seed: int = 1329, x_tol
             disp = float(np.linalg.norm(res_g.x[:n_part_dof]) / np.sqrt(max(Nb - 1, 1)))
             max_disp_pop = max(max_disp_pop, disp)
 
+    H = np.array(cfg["H"], dtype=np.float64)
+    geom = cell_geometry(H)
     return {
+        "test_scope": "numerical test of linearized idealized exact-contact network (raw finite-pressure snapshot may have small overlaps/gaps)",
         "d": d,
         "N_total": int(cfg["N"]),
         "N_b": Nb,
@@ -169,6 +223,7 @@ def test_strict_jamming_lp(cfg: dict, n_probes: int = 8, seed: int = 1329, x_tol
         "phi": float(cfg["phi"]),
         "P_actual": float(cfg["P_actual"]),
         "shear_rms": float(cfg["shear_rms"]),
+        "cell_geometry": geom,
     }
 
 

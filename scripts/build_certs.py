@@ -153,7 +153,10 @@ def main() -> None:
     for d in (2, 3, 4, 5):
         arb_certs[f"C1_alpha1_d{d}"] = arb_dict(arb_C1((1, 1), d), f"C1(alpha=1, d={d})")
     arb_certs["C1_alpha3_d4"] = arb_dict(arb_C1((3, 1), 4), "C1(alpha=3, d=4) [sin(3pi/2)=-1 => positive tail 1/r^7]")
-    arb_certs["C1_alpha3_d5"] = arb_dict(arb_C1((3, 1), 5), "C1(alpha=3, d=5) [sin(3pi/2)=-1 => positive tail 1/r^8, NOT 1/r^6]")
+    arb_certs["C1_alpha3_d5"] = arb_dict(
+        arb_C1((3, 1), 5),
+        "C1(alpha=3, d=5) [sin(3pi/2)=-1 => singular-term positive tail 1/r^8, NOT 1/r^6; full h(r) tail requires remainder regularity]",
+    )
     # Direct correlation tail c(r) ~ -C1(-alpha, d) / (rho A r^(d-alpha)) for alpha = 1, d=3..5
     for d in (3, 4, 5):
         arb_certs[f"C1_neg1_d{d}"] = arb_dict(arb_C1((-1, 1), d), f"C1(alpha=-1, d={d}) for c(r) tail r^-({d-1})")
@@ -267,9 +270,21 @@ def main() -> None:
     # Check finite-window log-log slope bias at Table I rattler fractions p = 0.016, 0.0096, 0.0057
     # Assuming defect floor S0 = p * c_R with c_R = 1 and B * (k_fit)^alpha = 0.5 (illustrative crossover)
     table_i_2311 = [
-        {"d": 3, "N": 5000, "phi_R": 0.016, "alpha_tableI": 0.973, "err_tableI": 0.020, "err_discussion": 0.20, "ideal_alpha": 1, "exact_h_decay_exp": 3 + 1, "printed_h_decay_exp": 4},
-        {"d": 4, "N": 10000, "phi_R": 0.0096, "alpha_tableI": 1.946, "err_tableI": 0.013, "err_discussion": 0.13, "ideal_alpha": 2, "exact_h_decay_exp": 4 + 2, "printed_h_decay_exp": None},
-        {"d": 5, "N": 20000, "phi_R": 0.0057, "alpha_tableI": 2.926, "err_tableI": 0.012, "err_discussion": 0.12, "ideal_alpha": 3, "exact_h_decay_exp": 5 + 3, "printed_h_decay_exp": 6},
+        {
+            "d": 3, "N": 5000, "phi_R": 0.016, "alpha_tableI": 0.973, "err_tableI": 0.020,
+            "err_discussion": 0.20, "ideal_alpha": 1, "singular_term_h_decay_exp": 3 + 1, "printed_h_decay_exp": 4,
+            "qualification": "Singular-term FT contribution of A|k|^alpha; full h(r) tail requires remainder R_h in C^{ceil(d+alpha)} with L^1 derivatives (Theorem 1(3)).",
+        },
+        {
+            "d": 4, "N": 10000, "phi_R": 0.0096, "alpha_tableI": 1.946, "err_tableI": 0.013,
+            "err_discussion": 0.13, "ideal_alpha": 2, "singular_term_h_decay_exp": 4 + 2, "printed_h_decay_exp": None,
+            "qualification": "Singular-term FT contribution of A|k|^alpha (even integer alpha=2 is analytic; full tail depends on leading non-analytic term and remainder regularity).",
+        },
+        {
+            "d": 5, "N": 20000, "phi_R": 0.0057, "alpha_tableI": 2.926, "err_tableI": 0.012,
+            "err_discussion": 0.12, "ideal_alpha": 3, "singular_term_h_decay_exp": 5 + 3, "printed_h_decay_exp": 6,
+            "qualification": "Singular-term FT contribution of A|k|^3 in d=5 is +|C1(3,5)| A / r^8 (exponent 8, not 6); inferring the full h(r) tail requires remainder R_h contributing o(r^-8) (e.g., R_h in C^8 with L^1 derivatives up to order 8, Theorem 1(3)).",
+        },
     ]
     for row in table_i_2311:
         row["err_ratio_disc_over_tableI"] = round(row["err_discussion"] / row["err_tableI"], 6)
@@ -326,9 +341,9 @@ def main() -> None:
             {
                 "id": "MJT2023_d5_h_decay_exponent_catch",
                 "source": "arXiv:2311.06970v2 (p. 9 Sec. V.B, right column, visually checked via PNG)",
-                "quantity": "Exact d+alpha - printed exponent for d=5, alpha=3",
+                "quantity": "Singular-term (d+alpha) minus printed exponent for d=5, alpha=3",
                 "computed_value": 2,
-                "note": "CATCH: p. 9 prints |h(r)| ~ 1/r^6; exact FT (1801.06924v1 Eqs. (98)-(99)) gives |h(r)| ~ +|C1(3,5)|/(rho r^8)",
+                "note": "CATCH (singular-term qualification): p. 9 prints |h(r)| ~ 1/r^6; the singular-term FT of A|k|^3 (1801.06924v1 Eqs. (98)-(99), Theorem 1(3)) gives +|C1(3,5)| A / r^8 (exponent 8, not 6). Extending this to the full h(r) tail requires the remainder spectrum R_h to contribute o(r^-8) (e.g., R_h in C^8 with L^1 derivatives up to order 8).",
             },
             {
                 "id": "MJT2023_TableI_vs_Discussion_10x_err_catch",

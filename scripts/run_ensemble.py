@@ -152,6 +152,118 @@ def aggregate_group(runs: list[dict], d: int, k_fit_lo: float, k_fit_hi: float) 
             v_hi = max(0.0, st - (sb + sr))
             max_tri_violation = max(max_tri_violation, v_lo, v_hi)
 
+    # Per-seed records and exact k_min(H) sampling / non-deficient subset stats (Rev-1 Point 3).
+    per_config = []
+    for x in runs:
+        sw = x.get("xtol_k0_sweep", [])
+        # Extract x_tol = 1e-5 entry (reference partition)
+        ref_row = None
+        for er in sw:
+            if abs(float(er[0]) - float(x["x_tol_ref"])) <= 1e-12:
+                ref_row = er
+                break
+        if ref_row is None and sw:
+            ref_row = sw[len(sw) // 2]
+        s_t0, s_b0, s_r0, s_br0, r_br0 = (
+            (float(ref_row[5]), float(ref_row[6]), float(ref_row[7]), float(ref_row[8]), float(ref_row[9]))
+            if ref_row is not None
+            else (0.0, 0.0, 0.0, 0.0, 0.0)
+        )
+        per_config.append({
+            "seed": int(x["seed"]),
+            "N_b": int(x["N_b"]),
+            "N_r": int(x["N_r"]),
+            "phi": float(x["phi"]),
+            "phi_R": float(x["phi_R"]),
+            "Z_b": int(x["Z_b"]),
+            "Z_iso": int(x["Z_iso"]),
+            "delta_Z": int(x["delta_Z"]),
+            "max_force_rel": float(x["max_force_rel"]),
+            "shear_over_P": float(x["shear_over_P"]),
+            "max_overlap": float(x["max_overlap"]),
+            "h_min": float(x["h_min"]),
+            "lambda_1_L": float(x["lambda_1_L"]),
+            "k_min_H": float(x["k_min_H"]),
+            "k_cubic_eff": float(x["k_cubic_eff"]),
+            "R_alpha2_bound_F": float(x["R_alpha2_bound_F"]),
+            "R_alpha2_disjoint": float(x["R_alpha2_disjoint"]),
+            "R_max_used": float(x["R_max_used"]),
+            "R_win_inside_F": float(x["R_win_inside_F"]),
+            "S_tot_k0": s_t0,
+            "S_BB_k0": s_b0,
+            "S_RR_k0": s_r0,
+            "S_BR_k0": s_br0,
+            "r_BR_k0": r_br0,
+            "xtol_k0_sweep": sw,
+        })
+
+    def summarize_rbr(cfgs: list[dict]) -> dict:
+        if not cfgs:
+            return {"n": 0, "r_BR_k0_mean": None, "r_BR_k0_std": None, "r_BR_k0_sem": None, "r_BR_k0_min": None, "r_BR_k0_max": None, "r_BR_k0_ratio_of_avg": None}
+        rs = [c["r_BR_k0"] for c in cfgs]
+        n = len(rs)
+        mean_r = float(np.mean(rs))
+        std_r = float(np.std(rs, ddof=1)) if n > 1 else 0.0
+        sem_r = float(std_r / math.sqrt(n)) if n > 0 else 0.0
+        sbb_m = float(np.mean([c["S_BB_k0"] for c in cfgs]))
+        srr_m = float(np.mean([c["S_RR_k0"] for c in cfgs]))
+        sbr_m = float(np.mean([c["S_BR_k0"] for c in cfgs]))
+        denom = math.sqrt(max(sbb_m * srr_m, 0.0))
+        roa = float(sbr_m / denom) if denom > 1e-12 else 0.0
+        return {
+            "n": n,
+            "S_tot_k0_mean": float(np.mean([c["S_tot_k0"] for c in cfgs])),
+            "S_BB_k0_mean": sbb_m,
+            "S_RR_k0_mean": srr_m,
+            "r_BR_k0_mean": mean_r,
+            "r_BR_k0_std": std_r,
+            "r_BR_k0_sem": sem_r,
+            "r_BR_k0_min": float(min(rs)),
+            "r_BR_k0_max": float(max(rs)),
+            "r_BR_k0_ratio_of_avg": roa,
+        }
+
+    sampling_all = summarize_rbr(per_config)
+    nondef_cfgs = [c for c in per_config if c["delta_Z"] >= 0]
+    excl_seeds = [c["seed"] for c in per_config if c["delta_Z"] < 0]
+    non_deficient_subset = {
+        "n_nondef": len(nondef_cfgs),
+        "n_total": len(per_config),
+        "excluded_deficient_seeds": excl_seeds,
+        "delta_Z_nondef": [c["delta_Z"] for c in nondef_cfgs],
+        "phi_mean_nondef": float(np.mean([c["phi"] for c in nondef_cfgs])) if nondef_cfgs else None,
+        "phi_R_mean_nondef": float(np.mean([c["phi_R"] for c in nondef_cfgs])) if nondef_cfgs else None,
+        "max_force_rel_max_nondef": float(max(c["max_force_rel"] for c in nondef_cfgs)) if nondef_cfgs else None,
+        "note": "Excludes hypostatic seeds (delta_Z < 0). Non-deficiency is necessary but NOT sufficient for strict jamming; only exported N=128,256 s=0 networks were LP-tested (and N=128 + 3d_N256 Krawczyk-certified).",
+        **summarize_rbr(nondef_cfgs),
+    }
+
+    # Aggregate x_tol sensitivity summary across all seeds in group
+    xtol_summary = []
+    if per_config and per_config[0]["xtol_k0_sweep"]:
+        n_xt = len(per_config[0]["xtol_k0_sweep"])
+        for xi in range(n_xt):
+            rows_x = np.array([c["xtol_k0_sweep"][xi] for c in per_config], dtype=np.float64)
+            xt_val = float(rows_x[0, 0])
+            sbb_m = float(np.mean(rows_x[:, 6]))
+            srr_m = float(np.mean(rows_x[:, 7]))
+            sbr_m = float(np.mean(rows_x[:, 8]))
+            denom = math.sqrt(max(sbb_m * srr_m, 0.0))
+            r_roa = float(sbr_m / denom) if denom > 1e-12 else 0.0
+            xtol_summary.append({
+                "x_tol": xt_val,
+                "phi_R_mean": float(np.mean((rows_x[:, 2]) / int(runs[0]["N"]))),
+                "delta_Z_min": int(np.min(rows_x[:, 4])),
+                "delta_Z_max": int(np.max(rows_x[:, 4])),
+                "S_tot_k0_mean": float(np.mean(rows_x[:, 5])),
+                "S_BB_k0_mean": sbb_m,
+                "S_RR_k0_mean": srr_m,
+                "r_BR_k0_single_mean": float(np.mean(rows_x[:, 9])),
+                "r_BR_k0_single_min": float(np.min(rows_x[:, 9])),
+                "r_BR_k0_single_max": float(np.max(rows_x[:, 9])),
+                "r_BR_k0_ratio_of_avg": r_roa,
+            })
+
     return {
         "n_configs": len(runs),
         "d": d,
@@ -184,6 +296,10 @@ def aggregate_group(runs: list[dict], d: int, k_fit_lo: float, k_fit_hi: float) 
         "alpha_fit_S": fit_S,
         "alpha_fit_chi": fit_chi,
         "spreadability": spread,
+        "sampling_stats_all": sampling_all,
+        "non_deficient_subset": non_deficient_subset,
+        "xtol_sensitivity_summary": xtol_summary,
+        "per_config": per_config,
         "nb_curve": nb_agg,
         "spectra": agg_bins,
         "win_var": win_agg,
@@ -207,13 +323,13 @@ def main() -> None:
     # 5. Representative 1D exact analytical benchmark (N = 1024).
     specs: list[tuple[str, int, int, int, float, int, int, int, str | None]] = []
     # (group, d, N, bidisperse, phi_frac, seed, n_win, mc_sweeps, export_name)
-    for N, ncfg in [(128, 6), (256, 6), (512, 4), (1024, 2)]:
+    for N, ncfg in [(128, 6), (256, 6), (512, 4), (1024, 4)]:
         for s in range(ncfg):
             exp = f"3d_N{N}_s{s}" if (N in (128, 256) and s == 0) else None
             ms = 36000 if N >= 1024 else (30000 if N >= 512 else (22000 if N >= 256 else 14000))
             specs.append((f"3d_mono_N{N}", 3, N, 0, 1.0, 1000 + N * 10 + s, 12000 if N <= 512 else 8000, 0, ms, exp))
 
-    for N, ncfg in [(128, 6), (256, 6), (512, 4), (1024, 2), (2048, 2)]:
+    for N, ncfg in [(128, 6), (256, 6), (512, 4), (1024, 4), (2048, 2)]:
         for s in range(ncfg):
             exp = f"2d_bi_N{N}_s{s}" if (N in (128, 256) and s == 0) else None
             ms = 32000 if N >= 1024 else (22000 if N >= 256 else 14000)

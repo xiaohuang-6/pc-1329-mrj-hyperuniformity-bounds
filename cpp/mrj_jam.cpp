@@ -142,6 +142,45 @@ double min_height(const Mat3& H, int d) {
     return m;
 }
 
+struct ShortestVec {
+    double norm = 0.0;
+    int n[3] = {0, 0, 0};
+};
+
+// Shortest nonzero vector in integer span of columns of M over [-bound, bound]^d \ {0}.
+ShortestVec shortest_lattice_vec(const Mat3& M, int d, int bound) {
+    ShortestVec best;
+    best.norm = std::numeric_limits<double>::infinity();
+    int z_lim = (d == 3) ? bound : 0;
+    for (int n0 = -bound; n0 <= bound; ++n0) {
+        for (int n1 = -bound; n1 <= bound; ++n1) {
+            for (int n2 = -z_lim; n2 <= z_lim; ++n2) {
+                if (n0 == 0 && n1 == 0 && n2 == 0) continue;
+                Vec3 nv;
+                nv[0] = n0; nv[1] = n1; nv[2] = n2;
+                Vec3 v = mat_vec(M, nv, d);
+                double nm2 = 0.0;
+                for (int a = 0; a < d; ++a) nm2 += v[a] * v[a];
+                double nm = std::sqrt(nm2);
+                if (nm < best.norm) {
+                    best.norm = nm;
+                    best.n[0] = n0; best.n[1] = n1; best.n[2] = n2;
+                }
+            }
+        }
+    }
+    return best;
+}
+
+Mat3 reciprocal_basis(const Mat3& H, int d) {
+    Mat3 Hi = mat_inv(H, d);
+    Mat3 B;
+    for (int a = 0; a < d; ++a)
+        for (int b = 0; b < d; ++b)
+            B.m[a][b] = 2.0 * PI * Hi.m[b][a];
+    return B;
+}
+
 double sphere_vol(double r, int d) {
     if (d == 2) return PI * r * r;
     return (4.0 / 3.0) * PI * r * r * r;
@@ -1214,9 +1253,58 @@ void run_benchmark_1d(int N, uint64_t seed) {
     std::cout << "  }\n}\n";
 }
 
+struct XtolK0Entry {
+    double x_tol = 0.0;
+    int N_b = 0;
+    int N_r = 0;
+    int Z_b = 0;
+    int delta_Z = 0;
+    double S_tot = 0.0;
+    double S_BB = 0.0;
+    double S_RR = 0.0;
+    double S_BR = 0.0;
+    double r_BR = 0.0;
+};
+
+// Evaluate exact single-wavevector 2x2 decomposition at integer reciprocal index nvec.
+XtolK0Entry eval_at_kvec(const Packing& pk, const int nvec[3], double x_tol) {
+    const int d = pk.d;
+    const int N = pk.N;
+    BackboneResult br = find_backbone(pk, x_tol);
+    int NB = br.N_b;
+    int NR = N - NB;
+    int Z_iso = d * (NB - 1) + d * (d + 1) / 2;
+    double reB = 0.0, imB = 0.0, reR = 0.0, imR = 0.0;
+    for (int i = 0; i < N; ++i) {
+        double dot = 0.0;
+        for (int a = 0; a < d; ++a) dot += nvec[a] * pk.s[i][a];
+        double ang = -2.0 * PI * dot;
+        double cs = std::cos(ang), sn = std::sin(ang);
+        if (br.is_backbone[i]) { reB += cs; imB += sn; }
+        else                   { reR += cs; imR += sn; }
+    }
+    double reT = reB + reR, imT = imB + imR;
+    XtolK0Entry e;
+    e.x_tol = x_tol;
+    e.N_b = NB;
+    e.N_r = NR;
+    e.Z_b = br.Z_b;
+    e.delta_Z = br.Z_b - Z_iso;
+    e.S_tot = (reT * reT + imT * imT) / N;
+    e.S_BB = (NB > 0) ? (reB * reB + imB * imB) / NB : 0.0;
+    e.S_RR = (NR > 0) ? (reR * reR + imR * imR) / NR : 0.0;
+    e.S_BR = (NB > 0 && NR > 0)
+           ? (reB * reR + imB * imR) / std::sqrt(static_cast<double>(NB) * NR)
+           : 0.0;
+    double denom = std::sqrt(std::max(e.S_BB * e.S_RR, 0.0));
+    e.r_BR = (denom > 1e-12) ? (e.S_BR / denom) : 0.0;
+    return e;
+}
+
 void emit_result_json(const Packing& pk, const EnergyGrad& eg,
                       const std::vector<double>& x_tols,
                       const std::vector<std::pair<double, int>>& nb_curve,
+                      const std::vector<XtolK0Entry>& xtol_k0,
                       const BackboneResult& br_ref, double x_tol_ref,
                       const SpecStats& sp, const std::vector<WinBin>& wb,
                       const std::vector<std::pair<double, double>>& g2,
@@ -1226,6 +1314,11 @@ void emit_result_json(const Packing& pk, const EnergyGrad& eg,
     const int N = pk.N;
     const double D = 2.0 * pk.r_mean;
     const double V = mat_det(pk.H, d);
+    const double hmin = min_height(pk.H, d);
+    const ShortestVec lam1 = shortest_lattice_vec(pk.H, d, 3);
+    const Mat3 B = reciprocal_basis(pk.H, d);
+    const ShortestVec kmin = shortest_lattice_vec(B, d, 3);
+    const double k_cubic = 2.0 * PI / std::pow(V, 1.0 / d);
     const int Z_iso = d * (br_ref.N_b - 1) + d * (d + 1) / 2;
     const double phi_R = static_cast<double>(N - br_ref.N_b) / N;
 
@@ -1239,6 +1332,15 @@ void emit_result_json(const Packing& pk, const EnergyGrad& eg,
               << ", \"D_mean\": " << D
               << ", \"V\": " << V
               << ", \"rho\": " << (N / V)
+              << ", \"h_min\": " << hmin
+              << ", \"lambda_1_L\": " << lam1.norm
+              << ", \"k_min_H\": " << kmin.norm
+              << ", \"k_cubic_eff\": " << k_cubic
+              << ", \"k_min_nvec\": [" << kmin.n[0] << ", " << kmin.n[1] << (d == 3 ? (std::string(", ") + std::to_string(kmin.n[2])) : "") << "]"
+              << ", \"R_alpha2_bound_F\": " << (0.25 * hmin)
+              << ", \"R_alpha2_disjoint\": " << (0.25 * lam1.norm)
+              << ", \"R_max_used\": " << (0.36 * hmin)
+              << ", \"R_win_inside_F\": " << (0.50 * hmin)
               << ", \"P_target\": " << P_final
               << ", \"P_actual\": " << eg.P
               << ", \"shear_rms\": " << eg.shear_rms
@@ -1261,6 +1363,17 @@ void emit_result_json(const Packing& pk, const EnergyGrad& eg,
               << ", \"S_peak\": " << sp.S_peak
               << ", \"k_peak_scaled\": " << (sp.k_peak * D / (2.0 * PI))
               << ",\n";
+
+    std::cout << "  \"xtol_k0_sweep\": [";
+    for (size_t i = 0; i < xtol_k0.size(); ++i) {
+        const auto& e = xtol_k0[i];
+        std::cout << (i ? ", " : "")
+                  << "[" << e.x_tol << ", " << e.N_b << ", " << e.N_r << ", "
+                  << e.Z_b << ", " << e.delta_Z << ", "
+                  << e.S_tot << ", " << e.S_BB << ", " << e.S_RR << ", "
+                  << e.S_BR << ", " << e.r_BR << "]";
+    }
+    std::cout << "],\n";
 
     std::cout << "  \"nb_curve\": [";
     for (size_t i = 0; i < nb_curve.size(); ++i) {
@@ -1419,11 +1532,15 @@ int main(int argc, char** argv) {
         std::vector<double> x_tols = {1e-10, 1e-9, 1e-8, 1e-7, 1e-6, 1e-5, 1e-4, 1e-3, 1e-2, 1e-1};
         std::vector<std::pair<double, int>> nb_curve;
         for (double xt : x_tols) nb_curve.push_back({xt, find_backbone(pk, xt).N_b});
+        const ShortestVec kmin_fl = shortest_lattice_vec(reciprocal_basis(pk.H, d), d, 3);
+        std::vector<double> xt_sw = {1e-8, 1e-7, 1e-6, 1e-5, 1e-4, 1e-3, 1e-2};
+        std::vector<XtolK0Entry> xtol_k0;
+        for (double xt : xt_sw) xtol_k0.push_back(eval_at_kvec(pk, kmin_fl.n, xt));
         SpecStats sp = compute_spectra(pk, br_ref.is_backbone, (d == 2 ? 64 : 24), 1.65, 24);
         std::vector<WinBin> wb = compute_number_variance(pk, br_ref.is_backbone, n_win, 14, seed ^ 0x55551329ULL);
         auto g2 = compute_g2(pk, 80, 4.0);
         double order_metric = compute_order_metric(pk);
-        emit_result_json(pk, eg, x_tols, nb_curve, br_ref, x_tol_ref, sp, wb, g2,
+        emit_result_json(pk, eg, x_tols, nb_curve, xtol_k0, br_ref, x_tol_ref, sp, wb, g2,
                          order_metric, phi, fluid_phi, mc_acc, seed, 0.0);
         return 0;
     }
@@ -1481,12 +1598,17 @@ int main(int argc, char** argv) {
 
     double kD_max = 1.65;
     int n_small_max = (d == 2) ? 64 : 24;
+    const ShortestVec kmin_j = shortest_lattice_vec(reciprocal_basis(pk.H, d), d, 3);
+    std::vector<double> xt_sw = {1e-8, 1e-7, 1e-6, 1e-5, 1e-4, 1e-3, 1e-2};
+    std::vector<XtolK0Entry> xtol_k0;
+    xtol_k0.reserve(xt_sw.size());
+    for (double xt : xt_sw) xtol_k0.push_back(eval_at_kvec(pk, kmin_j.n, xt));
     SpecStats sp = compute_spectra(pk, br_ref.is_backbone, n_small_max, kD_max, 24);
     std::vector<WinBin> wb = compute_number_variance(pk, br_ref.is_backbone, n_win, 14, seed ^ 0x55551329ULL);
     auto g2 = compute_g2(pk, 80, 4.0);
     double order_metric = compute_order_metric(pk);
 
-    emit_result_json(pk, eg, x_tols, nb_curve, br_ref, x_tol_ref, sp, wb, g2,
+    emit_result_json(pk, eg, x_tols, nb_curve, xtol_k0, br_ref, x_tol_ref, sp, wb, g2,
                      order_metric, phi, phi_frac, mc_acc, seed, P_final);
     return 0;
 }

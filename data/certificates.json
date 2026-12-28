@@ -37,7 +37,7 @@
     },
     "C1_alpha3_d5": {
       "dps": 80,
-      "label": "C1(alpha=3, d=5) [sin(3pi/2)=-1 => positive tail 1/r^8, NOT 1/r^6]",
+      "label": "C1(alpha=3, d=5) [sin(3pi/2)=-1 => singular-term positive tail 1/r^8, NOT 1/r^6; full h(r) tail requires remainder regularity]",
       "mid": "-1.16105523959518161063919389679",
       "rad": 1.2927559604217766e-80,
       "str": "[-1.1610552395951816106391938967882927893502801013092107624449419997610262246018376 +/- 3.66e-80]"
@@ -317,8 +317,8 @@
       {
         "computed_value": 2,
         "id": "MJT2023_d5_h_decay_exponent_catch",
-        "note": "CATCH: p. 9 prints |h(r)| ~ 1/r^6; exact FT (1801.06924v1 Eqs. (98)-(99)) gives |h(r)| ~ +|C1(3,5)|/(rho r^8)",
-        "quantity": "Exact d+alpha - printed exponent for d=5, alpha=3",
+        "note": "CATCH (singular-term qualification): p. 9 prints |h(r)| ~ 1/r^6; the singular-term FT of A|k|^3 (1801.06924v1 Eqs. (98)-(99), Theorem 1(3)) gives +|C1(3,5)| A / r^8 (exponent 8, not 6). Extending this to the full h(r) tail requires the remainder spectrum R_h to contribute o(r^-8) (e.g., R_h in C^8 with L^1 derivatives up to order 8).",
+        "quantity": "Singular-term (d+alpha) minus printed exponent for d=5, alpha=3",
         "source": "arXiv:2311.06970v2 (p. 9 Sec. V.B, right column, visually checked via PNG)"
       },
       {
@@ -428,11 +428,12 @@
       "err_discussion": 0.2,
       "err_ratio_disc_over_tableI": 10.0,
       "err_tableI": 0.02,
-      "exact_h_decay_exp": 4,
       "ideal_alpha": 1,
       "implied_S0_over_Bkalpha": 0.027749,
       "phi_R": 0.016,
-      "printed_h_decay_exp": 4
+      "printed_h_decay_exp": 4,
+      "qualification": "Singular-term FT contribution of A|k|^alpha; full h(r) tail requires remainder R_h in C^{ceil(d+alpha)} with L^1 derivatives (Theorem 1(3)).",
+      "singular_term_h_decay_exp": 4
     },
     {
       "N": 10000,
@@ -442,11 +443,12 @@
       "err_discussion": 0.13,
       "err_ratio_disc_over_tableI": 10.0,
       "err_tableI": 0.013,
-      "exact_h_decay_exp": 6,
       "ideal_alpha": 2,
       "implied_S0_over_Bkalpha": 0.027749,
       "phi_R": 0.0096,
-      "printed_h_decay_exp": null
+      "printed_h_decay_exp": null,
+      "qualification": "Singular-term FT contribution of A|k|^alpha (even integer alpha=2 is analytic; full tail depends on leading non-analytic term and remainder regularity).",
+      "singular_term_h_decay_exp": 6
     },
     {
       "N": 20000,
@@ -456,11 +458,12 @@
       "err_discussion": 0.12,
       "err_ratio_disc_over_tableI": 10.0,
       "err_tableI": 0.012,
-      "exact_h_decay_exp": 8,
       "ideal_alpha": 3,
       "implied_S0_over_Bkalpha": 0.02529,
       "phi_R": 0.0057,
-      "printed_h_decay_exp": 6
+      "printed_h_decay_exp": 6,
+      "qualification": "Singular-term FT contribution of A|k|^3 in d=5 is +|C1(3,5)| A / r^8 (exponent 8, not 6); inferring the full h(r) tail requires remainder R_h contributing o(r^-8) (e.g., R_h in C^8 with L^1 derivatives up to order 8, Theorem 1(3)).",
+      "singular_term_h_decay_exp": 8
     }
   ]
 }

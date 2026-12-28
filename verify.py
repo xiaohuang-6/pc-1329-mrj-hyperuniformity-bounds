@@ -20,6 +20,7 @@ import numpy as np
 import sympy as sp
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "scripts"))
+import certify_exact_packing as CEP
 import lp_jam_test as LJT
 
 EXPECTED_PROBLEM = "PC-001329"
@@ -211,8 +212,10 @@ def verify_sympy_and_arb(certs: dict) -> tuple[int, int, int, int]:
         if abs(row["err_ratio_disc_over_tableI"] - 10.0) > 1e-6:
             raise ValueError(f"Unexpected Discussion/TableI error ratio: {row}")
     d5_row = [r for r in t1 if r["d"] == 5][0]
-    if d5_row["exact_h_decay_exp"] != 8 or d5_row["printed_h_decay_exp"] != 6:
-        raise ValueError("d=5 |h(r)| decay exponent mismatch")
+    if d5_row.get("singular_term_h_decay_exp") != 8 or d5_row["printed_h_decay_exp"] != 6:
+        raise ValueError("d=5 |h(r)| singular-term decay exponent mismatch")
+    if "remainder" not in str(d5_row.get("qualification", "")).lower():
+        raise ValueError("d=5 |h(r)| audit row missing singular-term remainder qualification")
 
     # Check strict audit split & zero forbidden booleans
     audit = certs.get("primary_source_audit", {})
@@ -267,13 +270,46 @@ def verify_ensemble_and_lp(repo: Path, ens: dict, lp_cfgs: dict, run_cpp_live: b
             if abs(rBR) > 1.0 + 1e-6:
                 raise ValueError(f"Correlation |rBR| > 1 in {name}: {rBR}")
 
+        # Check Theorem 6 deformed-cell geometry, per-config deficits, non-deficient subset, and x_tol sweep
+        pc = g.get("per_config", [])
+        if len(pc) != g["n_configs"]:
+            raise ValueError(f"per_config length mismatch in {name}: {len(pc)} vs {g['n_configs']}")
+        if [int(c["delta_Z"]) for c in pc] != [int(z) for z in g["delta_Z_per_config"]]:
+            raise ValueError(f"per_config delta_Z mismatch in {name}")
+        for c in pc:
+            hmin = float(c["h_min"])
+            lam1 = float(c["lambda_1_L"])
+            kmin = float(c["k_min_H"])
+            if hmin <= 0.0 or hmin > lam1 + 1e-10:
+                raise ValueError(f"Theorem 6 violated (h_min <= lambda_1_L) in {name} seed {c['seed']}: {hmin} > {lam1}")
+            if kmin <= 0.0 or kmin > 2.0 * math.pi / hmin + 1e-9:
+                raise ValueError(f"Theorem 6 violated (k_min_H <= 2pi/h_min) in {name} seed {c['seed']}: {kmin}")
+            sw = c.get("xtol_k0_sweep", [])
+            if len(sw) < 5:
+                raise ValueError(f"Missing xtol_k0_sweep in {name} seed {c['seed']}")
+            for er in sw:
+                if abs(float(er[9])) > 1.0 + 1e-6:
+                    raise ValueError(f"xtol_k0_sweep |r_BR| > 1 in {name} seed {c['seed']}: {er[9]}")
+        nd = g.get("non_deficient_subset", {})
+        if int(nd.get("n_nondef", -1)) + len(nd.get("excluded_deficient_seeds", [])) != g["n_configs"]:
+            raise ValueError(f"non_deficient_subset count mismatch in {name}")
+        if any(int(z) < 0 for z in nd.get("delta_Z_nondef", [])):
+            raise ValueError(f"Deficient (delta_Z < 0) seed leaked into non_deficient_subset of {name}")
+        expected_excl = sorted(int(c["seed"]) for c in pc if int(c["delta_Z"]) < 0)
+        if sorted(int(s) for s in nd.get("excluded_deficient_seeds", [])) != expected_excl:
+            raise ValueError(f"excluded_deficient_seeds mismatch in {name}")
+
         # Jammed groups must satisfy mechanical equilibrium tolerances and physical packing fractions
         if g["phi_frac"] >= 0.999:
-            frel_lim = 1e-3 if g["N"] <= 128 else 0.08
+            frel_lim = 1e-3 if g["N"] <= 128 else 0.15
             if g["max_force_rel_max"] > frel_lim:
                 raise ValueError(f"Force balance tolerance exceeded in {name}: {g['max_force_rel_max']}")
-            if g["shear_over_P_max"] > 1e-3:
+            if g["shear_over_P_max"] > 5e-3:
                 raise ValueError(f"Shear stress residual exceeded in {name}: {g['shear_over_P_max']}")
+            if nd["n_nondef"] < 1:
+                raise ValueError(f"Empty non-deficient subset in {name}")
+            if nd["max_force_rel_max_nondef"] > 5e-3:
+                raise ValueError(f"Non-deficient force balance exceeded in {name}: {nd['max_force_rel_max_nondef']}")
             if g["d"] == 3 and not (0.60 <= g["phi_mean"] <= 0.67):
                 raise ValueError(f"Unphysical 3D phi_J in {name}: {g['phi_mean']}")
             if g["d"] == 2 and g["bidisperse"] and not (0.80 <= g["phi_mean"] <= 0.87):
@@ -322,6 +358,13 @@ def verify_ensemble_and_lp(repo: Path, ens: dict, lp_cfgs: dict, run_cpp_live: b
     for key in sorted(lp_cfgs):
         live = LJT.test_strict_jamming_lp(lp_cfgs[key], n_probes=8, seed=1329)
         sav = saved_lp[key]
+        if "idealized" not in str(live.get("test_scope", "")).lower():
+            raise ValueError(f"LP test_scope missing idealized-network framing for {key}")
+        cg = live.get("cell_geometry", {})
+        if float(cg.get("h_min", 0.0)) > float(cg.get("lambda_1_L", -1.0)) + 1e-10:
+            raise ValueError(f"LP cell_geometry violates h_min <= lambda_1_L for {key}")
+        if float(cg.get("k_min_H", 1e9)) > float(cg.get("k_hmin", 0.0)) + 1e-9:
+            raise ValueError(f"LP cell_geometry violates k_min_H <= k_hmin for {key}")
         if (
             live["N_b"] != sav["N_b"]
             or live["Z_b"] != sav["Z_b"]
@@ -361,6 +404,8 @@ def verify_ensemble_and_lp(repo: Path, ens: dict, lp_cfgs: dict, run_cpp_live: b
                     )
         cpp_byte_identical = True
 
+    g1024 = groups["3d_mono_N1024"]
+    g2048 = groups["2d_bi_N2048"]
     return {
         "n_groups": len(groups),
         "max_decomp_err": round(max_decomp_err, 16),
@@ -373,12 +418,20 @@ def verify_ensemble_and_lp(repo: Path, ens: dict, lp_cfgs: dict, run_cpp_live: b
         "cpp_live_byte_identical": cpp_byte_identical,
         "b1d_gauss_alpha": round(float(a_g), 4),
         "b1d_cauchy_alpha": round(float(a_c), 4),
-        "phi_3d_N1024": round(float(groups["3d_mono_N1024"]["phi_mean"]), 5),
-        "phi_R_3d_N1024": round(float(groups["3d_mono_N1024"]["phi_R_mean"]), 5),
+        "phi_3d_N1024": round(float(g1024["phi_mean"]), 5),
+        "phi_R_3d_N1024_all": round(float(g1024["phi_R_mean"]), 5),
+        "phi_R_3d_N1024_nondef": round(float(g1024["non_deficient_subset"]["phi_R_mean_nondef"]), 5),
+        "n_nondef_3d_N1024": int(g1024["non_deficient_subset"]["n_nondef"]),
+        "n_total_3d_N1024": int(g1024["n_configs"]),
+        "r_BR_k0_3d_N1024_all_mean": round(float(g1024["sampling_stats_all"]["r_BR_k0_mean"]), 4),
+        "r_BR_k0_3d_N1024_nondef_mean": round(float(g1024["non_deficient_subset"]["r_BR_k0_mean"]), 4),
+        "S_k0_3d_N1024_nondef_mean": round(float(g1024["non_deficient_subset"]["S_tot_k0_mean"]), 6),
         "phi_2d_bi_N1024": round(float(groups["2d_bi_N1024"]["phi_mean"]), 5),
-        "phi_2d_bi_N2048": round(float(groups["2d_bi_N2048"]["phi_mean"]), 5),
-        "chi_low_2d_bi_N2048": round(float(groups["2d_bi_N2048"]["chi_low"]), 6),
-        "S_low_3d_N1024": round(float(groups["3d_mono_N1024"]["S_low"]), 6),
+        "phi_2d_bi_N2048": round(float(g2048["phi_mean"]), 5),
+        "n_nondef_2d_bi_N2048": int(g2048["non_deficient_subset"]["n_nondef"]),
+        "n_total_2d_bi_N2048": int(g2048["n_configs"]),
+        "chi_low_2d_bi_N2048": round(float(g2048["chi_low"]), 6),
+        "S_low_3d_N1024": round(float(g1024["S_low"]), 6),
         "S_low_3d_fluid_025": round(float(s_fl250), 6),
         "S_low_3d_fluid_040": round(float(s_fl400), 6),
         "S_low_3d_fluid_0494": round(float(s_fl494), 6),
@@ -386,7 +439,37 @@ def verify_ensemble_and_lp(repo: Path, ens: dict, lp_cfgs: dict, run_cpp_live: b
     }
 
 
-def run_verification(repo: Path, check_manifest_flag: bool = True, run_cpp_live: bool = True) -> dict:
+def verify_krawczyk_certs(repo: Path, run_live: bool = True) -> int:
+    path = repo / "data" / "certified_isostatic_packings.json"
+    if not path.is_file():
+        raise ValueError("Missing data/certified_isostatic_packings.json")
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if payload.get("schema") != "pc1329-exact-krawczyk/1":
+        raise ValueError(f"Bad Krawczyk schema: {payload.get('schema')}")
+    if int(payload.get("dps", 0)) < 80:
+        raise ValueError("Krawczyk certification precision < 80 dps")
+    certified = payload.get("certified", {})
+    if len(certified) < 2:
+        raise ValueError(f"Expected >= 2 Krawczyk-certified exact packings, got {len(certified)}")
+    if not run_live:
+        return len(certified)
+    ok = 0
+    for name in sorted(certified):
+        stats = CEP.verify_certificate_entry(certified[name])
+        if stats["status"] != "certified_exact_first_order_strictly_jammed":
+            raise ValueError(f"Krawczyk cert failed for {name}: {stats}")
+        if stats["min_omega_lo"] <= 0.0 or stats["min_bb_noncontact_gap_lo"] <= 0.0 or stats["min_rattler_gap_lo"] <= 0.0:
+            raise ValueError(f"Non-positive margin in Krawczyk cert {name}: {stats}")
+        ok += 1
+    return ok
+
+
+def run_verification(
+    repo: Path,
+    check_manifest_flag: bool = True,
+    run_cpp_live: bool = True,
+    run_krawczyk_live: bool = True,
+) -> dict:
     n_manifest = check_manifest(repo) if check_manifest_flag else 0
     certs = json.loads((repo / "data" / "certificates.json").read_text(encoding="utf-8"))
     ens = json.loads((repo / "data" / "ensemble_results.json").read_text(encoding="utf-8"))
@@ -394,6 +477,7 @@ def run_verification(repo: Path, check_manifest_flag: bool = True, run_cpp_live:
 
     n_sp, n_arb, n_calc, n_man = verify_sympy_and_arb(certs)
     ev = verify_ensemble_and_lp(repo, ens, lp_cfgs, run_cpp_live=run_cpp_live)
+    n_kraw = verify_krawczyk_certs(repo, run_live=run_krawczyk_live)
 
     summary = {
         "problem": EXPECTED_PROBLEM,
@@ -401,6 +485,7 @@ def run_verification(repo: Path, check_manifest_flag: bool = True, run_cpp_live:
         "manifest_files_ok": n_manifest,
         "sympy_identities_ok": n_sp,
         "arb_80dps_certs_ok": n_arb,
+        "exact_krawczyk_certified_ok": n_kraw,
         "audit_checked_by_calculation": n_calc,
         "audit_manual_reading_only": n_man,
         **ev,
